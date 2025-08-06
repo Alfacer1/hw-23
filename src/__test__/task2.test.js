@@ -1,66 +1,39 @@
-import { counterFactory } from '../task2'
+import { UniqueUsernames } from '../main.js'
+import { code } from './prepareTestEnvironment.js'
+import { describe, test, expect, beforeEach } from 'vitest'
 
-describe('counterFactory functionality tests', () => {
+describe('Code tests for UniqueUsernames', () => {
+  let usernames
+
   beforeEach(() => {
-    // Reset counter to its initial value before each test
-    counterFactory.value(0)
+    usernames = new UniqueUsernames()
   })
 
-  test('Initial value of counter should be 0', () => {
-    expect(counterFactory.value()).toBe(0)
+  test('Adds unique usernames', () => {
+    usernames.addUser('john_doe')
+    expect(usernames.count()).toBe(1)
+    usernames.addUser('jane_doe')
+    expect(usernames.count()).toBe(2)
   })
 
-  test('Increment method should increase counter value by 1', () => {
-    counterFactory.increment()
-    expect(counterFactory.value()).toBe(1)
+  test('Ignores duplicate usernames', () => {
+    usernames.addUser('john_doe')
+    usernames.addUser('john_doe')
+    expect(usernames.count()).toBe(1)
   })
 
-  test('Decrement method should decrease counter value by 1', () => {
-    counterFactory.increment() // Increment first to avoid negative values
-    counterFactory.decrement()
-    expect(counterFactory.value()).toBe(0)
+  test('Checks if a username exists', () => {
+    usernames.addUser('jane_doe')
+    expect(usernames.exists('jane_doe')).toBeTruthy()
+    expect(usernames.exists('john_doe')).toBeFalsy()
   })
 
-  test('Value method should set counter to a new value', () => {
-    counterFactory.value(10)
-    expect(counterFactory.value()).toBe(10)
+  test('Class should be defined with "class" keyword', () => {
+    expect(code.includes('class UniqueUsernames')).toBeTruthy()
   })
 
-  test('Counter should increment correctly from a new value', () => {
-    counterFactory.value(100)
-    counterFactory.increment()
-    expect(counterFactory.value()).toBe(101)
-  })
-
-  test('Counter should decrement correctly from a new value', () => {
-    counterFactory.value(200)
-    counterFactory.decrement()
-    expect(counterFactory.value()).toBe(199)
-  })
-
-  test('Multiple increments and decrements work as expected', () => {
-    counterFactory.increment()
-    counterFactory.increment()
-    counterFactory.decrement()
-    expect(counterFactory.value()).toBe(1)
-  })
-
-  test('Setting value directly and then incrementing works as expected', () => {
-    counterFactory.value(5)
-    counterFactory.increment()
-    expect(counterFactory.value()).toBe(6)
-  })
-
-  test('Setting value directly and then decrementing works as expected', () => {
-    counterFactory.value(3)
-    counterFactory.decrement()
-    expect(counterFactory.value()).toBe(2)
-  })
-
-  test('Counter should handle being set to 0 explicitly', () => {
-    counterFactory.value(0)
-    expect(counterFactory.value()).toBe(0)
-    counterFactory.increment()
-    expect(counterFactory.value()).toBe(1)
+  test('Class should instantiate a new Set', () => {
+    const classCodeAsString = UniqueUsernames.toString()
+    expect(classCodeAsString.includes('new Set')).toBeTruthy()
   })
 })
